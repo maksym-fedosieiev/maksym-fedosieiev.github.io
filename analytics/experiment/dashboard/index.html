@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Experiment Integrity &amp; Decision Governance</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="release-data.js"></script>
+  <script defer src="statistics.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header><div class="wrap mast">
+    <a class="brand" href="index.html">Experiment integrity</a>
+    <nav aria-label="Report views"><button id="archive-tab" aria-controls="archive" aria-pressed="true">Archive review</button><button id="scenario-tab" aria-controls="scenario" aria-pressed="false">A/B planner</button></nav>
+  </div></header>
+  <main class="wrap">
+    <section id="archive" aria-labelledby="archive-title">
+      <div class="intro">
+        <div><p class="source">Upworthy Research Archive / Exploratory snapshot</p><h1 id="archive-title">Which experiments<br class="desktop-break"> merit a closer look?</h1></div>
+        <p>Use the archive to review data integrity and exposure. The records support descriptive comparisons, with assignment and intervention effects unverified.</p>
+      </div>
+      <form id="filters" class="filters" aria-label="Archive filters">
+        <label>Cohort<select id="cohort"><option value="">All archive records</option><option>Development</option><option>Internal holdout</option><option>Archive inventory</option></select></label>
+        <label>Disposition<select id="disposition"><option value="">All dispositions</option><option>Descriptive Only</option><option>Review Required</option><option>Insufficient Evidence</option><option>Hold</option><option>Rerun Recommended</option></select></label>
+        <label>Variants<select id="variants"><option value="">All shapes</option></select></label>
+        <label>First month<select id="month"><option value="">All months</option></select></label>
+        <button type="reset" class="quiet">Reset</button>
+      </form>
+      <div class="metrics" aria-live="polite">
+        <div><span>Experiments in view</span><strong id="experiment-count">—</strong></div>
+        <div><span>Retained for CTR</span><strong id="retained-count">—</strong></div>
+        <div><span>Questioned date spans</span><strong id="risk-count">—</strong></div>
+        <div><span>Pooled CTR</span><strong id="pooled-ctr">—</strong></div>
+        <div><span>Mean experiment CTR</span><strong id="mean-ctr">—</strong></div>
+      </div>
+      <div class="grid">
+        <section class="panel"><h2>Calendar risk</h2><p>Experiments by first package month. Rust marks date spans overlapping the questioned period.</p><div id="timeline"></div></section>
+        <section class="panel"><h2>Review dispositions</h2><p>Select a disposition to narrow the register.</p><div id="decision-chart"></div></section>
+      </div>
+      <section class="panel register">
+        <div class="section-head"><div><h2>Experiment register</h2><p>Click a key for the recorded evidence and next action.</p></div><label>Find by key<input id="find" type="search" placeholder="e.g. E1200"></label></div>
+        <div id="detail" class="detail" aria-live="polite" hidden></div>
+        <div class="scroll"><table><thead><tr><th>Experiment</th><th>Cohort</th><th>First date</th><th class="num">Variants</th><th class="num">Impressions</th><th class="num">CTR</th><th class="num">Exposure max/min</th><th>Disposition</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <div class="pagination"><button id="previous" type="button">Previous</button><span id="page-status" aria-live="polite"></span><button id="next" type="button">Next</button></div>
+      </section>
+    </section>
+    <section id="scenario" hidden aria-labelledby="scenario-title">
+      <div class="intro">
+        <div><p class="source">Conditional experiment planning</p><h1 id="scenario-title">A/B decision planner</h1></div>
+        <p>Illustrative calculations assume a fixed horizon and independent randomized units. Historical archive counts are excluded from this calculator.</p>
+      </div>
+      <div class="grid calc">
+        <section class="panel">
+          <h2>Evaluate an experiment</h2>
+          <form id="assessment" class="inputs" novalidate>
+            <label>A sample<input name="nA" type="number" min="1" value="10000"></label><label>A successes<input name="xA" type="number" min="0" value="500"></label>
+            <label>B sample<input name="nB" type="number" min="1" value="10000"></label><label>B successes<input name="xB" type="number" min="0" value="560"></label>
+            <label>Two-sided alpha (%)<input name="alpha" type="number" step="any" value="5"></label>
+            <label>Planned share B (%)<input name="share" type="number" step="any" value="50"></label>
+            <label>Practical threshold (pp)<input name="practical" type="number" step="any" value="0.2"></label>
+            <button class="quiet" type="reset">Reset inputs</button>
+          </form>
+          <dl id="assessment-output" aria-live="polite"></dl>
+        </section>
+        <section class="panel">
+          <h2>Plan sample size</h2>
+          <form id="planning" class="inputs" novalidate>
+            <label>Baseline rate (%)<input name="baseline" type="number" step="any" value="5"></label>
+            <label>Target difference (pp)<input name="effect" type="number" step="any" value="0.6"></label>
+            <label>Two-sided alpha (%)<input name="alpha" type="number" step="any" value="5"></label>
+            <label>Target power (%)<input name="target" type="number" step="any" value="80"></label>
+            <label>Planned share B (%)<input name="share" type="number" step="any" value="50"></label>
+            <label>MDE budget A<input name="budgetA" type="number" min="1" value="5000"></label>
+            <label>MDE budget B<input name="budgetB" type="number" min="1" value="5000"></label>
+            <button class="quiet" type="reset">Reset inputs</button>
+          </form>
+          <dl id="planning-output" aria-live="polite"></dl>
+        </section>
+      </div>
+      <details class="panel notes"><summary>Decision rules and assumptions</summary><p>The pooled two-sided test compares rates. A Newcombe confidence interval and the practical threshold govern the improvement and harm labels. Check the known allocation at SRM alpha 1% before interpreting the decision. Sparse cells pause assessment. Power and MDE describe planned settings. For multiple comparisons, use the separately documented Holm procedure and simultaneous inference appropriate to your decision.</p></details>
+    </section>
+  </main>
+  <footer class="wrap">Data adapted from Matias, Munger, Aubin Le Quéré and Ebersole (2021), Upworthy Research Archive. <a href="https://doi.org/10.1038/s41597-021-00934-7">Data descriptor</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</body>
+</html>

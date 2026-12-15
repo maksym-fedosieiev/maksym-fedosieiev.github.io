@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PJM demand and peak risk</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell heading">
+      <div><p class="territory">PJM INTERCONNECTION</p><h1>Demand and peak risk</h1>
+        <p>Day-ahead forecast review and reserve scenarios for PJM, 2022–2024.</p></div>
+      <div class="basis"><span>Data source</span><a href="https://www.eia.gov/electricity/930-content/about.html">EIA-930 demand</a><span>Operating clock</span><strong>America/New_York</strong></div>
+    </div>
+  </header>
+  <main class="shell">
+    <nav role="tablist" aria-label="Analytical views">
+      <button id="tab-forecast" role="tab" aria-selected="true" aria-controls="forecast">Forecast review</button>
+      <button id="tab-demand" role="tab" aria-selected="false" aria-controls="demand" tabindex="-1">Demand patterns</button>
+      <button id="tab-risk" role="tab" aria-selected="false" aria-controls="risk" tabindex="-1">Peak risk and reserves</button>
+    </nav>
+    <form id="filters" class="filterbar">
+      <label id="period-filter">Evaluation period<select id="split"><option>Test</option><option>Validation</option><option>Both</option></select></label>
+      <label>From month<select id="from"><option value="">First available</option></select></label>
+      <label>Through month<select id="through"><option value="">Last available</option></select></label>
+      <label id="model-filter">Forecast model<select id="model"></select></label>
+      <button class="secondary" type="reset">Reset filters</button>
+    </form>
+    <p id="scope" class="subtle" aria-live="polite">Loading the frozen analytical export…</p>
+    <p id="empty" role="status" class="notice" hidden>No matched forecast hours in the selected period.</p>
+    <section id="forecast" role="tabpanel" aria-labelledby="tab-forecast">
+      <dl class="kpis" id="forecast-kpis">
+        <div><dt>Mean absolute error</dt><dd id="mae">—</dd></div>
+        <div><dt>WAPE</dt><dd id="wape">—</dd></div>
+        <div><dt>Forecast bias</dt><dd id="bias">—</dd></div>
+        <div><dt>Peak-hour MAE</dt><dd id="peak-mae">—</dd></div>
+      </dl>
+      <div class="layout">
+        <section class="panel plot">
+          <div class="panel-head"><div><h2 id="trend-title">Observed and forecast daily peaks</h2><p>Demand (GW). Choose an operating day to inspect hourly forecasts.</p></div>
+            <label class="day">Drill into a day<select id="day"><option value="">Daily peaks</option></select></label></div>
+          <p class="legend"><span class="mark actual">Observed</span><span class="mark predicted">Forecast</span><span class="mark threshold">High-load threshold</span></p>
+          <canvas id="forecast-chart" aria-hidden="true"></canvas>
+          <details><summary>Show plotted values</summary><div class="scroll" id="trend-table"></div></details>
+        </section>
+        <section class="panel">
+          <h2>Model comparison</h2><p class="subtle">Same hours across all three methods. Bias is forecast minus observed.</p>
+          <div id="model-table" class="scroll"></div>
+          <p class="callout" id="selection-note"></p>
+        </section>
+      </div>
+    </section>
+    <section id="demand" role="tabpanel" aria-labelledby="tab-demand" hidden>
+      <div class="layout">
+        <section class="panel plot">
+          <h2>Monthly demand across the archive</h2><p class="subtle">Observed monthly mean and maximum (GW). Gaps remain in the coverage counts.</p>
+          <p class="legend"><span class="mark actual">Mean</span><span class="mark predicted">Maximum</span></p>
+          <canvas id="months-chart" aria-hidden="true"></canvas><details><summary>Show monthly values</summary><div class="scroll" id="months-table"></div></details>
+        </section>
+        <section class="panel plot">
+          <h2>Weekday and weekend profile</h2><p class="subtle">Average demand (GW) by local start hour across 2022–2024.</p>
+          <p class="legend"><span class="mark actual">Weekday</span><span class="mark predicted">Weekend</span></p>
+          <canvas id="hour-chart" aria-hidden="true"></canvas>
+        </section>
+      </div>
+    </section>
+    <section id="risk" role="tabpanel" aria-labelledby="tab-risk" hidden>
+      <div class="layout risk-layout">
+        <section class="panel inputs">
+          <h2>Scenario assumptions</h2><p class="subtle">Rates and reserves are hypothetical.</p>
+          <form id="scenario">
+            <label>High-load threshold (MW)<input id="high" type="number" min="1" max="300000" step="1" required></label>
+            <label>Earlier warning margin (MW)<input id="margin" type="number" min="0" max="250000" step="1" required></label>
+            <label>Added reserve (MW)<input id="reserve" type="number" min="0" max="100000" step="1" required></label>
+            <label>Forecast shift (MW)<input id="shift" type="number" min="-50000" max="50000" step="1" required></label>
+            <label>Shortfall rate (USD/MWh)<input id="under" type="number" min="0" max="100000" step="any" required></label>
+            <label>Excess rate (USD/MWh)<input id="over" type="number" min="0" max="100000" step="any" required></label>
+            <button class="secondary" type="reset">Reset assumptions</button>
+          </form>
+          <p id="input-error" role="status" class="notice" hidden>Enter valid assumptions. The warning margin must be smaller than the high-load threshold.</p>
+        </section>
+        <section class="panel plot">
+          <h2>Warning and reserve outcomes</h2><p class="subtle" id="warning-label"></p>
+          <dl class="kpis scenario-kpis">
+            <div><dt>Missed peak hours</dt><dd id="missed">—</dd></div>
+            <div><dt>False alerts</dt><dd id="false">—</dd></div>
+            <div><dt>Recall</dt><dd id="recall">—</dd></div>
+          </dl>
+          <div class="scroll" id="reserve-table"></div>
+          <canvas id="risk-chart" aria-hidden="true"></canvas>
+          <p class="subtle">Monthly shortfall (MWh) under the active scenario.</p>
+        </section>
+      </div>
+    </section>
+    <footer><a href="https://github.com/maksym-fedosieiev/demand-peak-risk-analytics/blob/151f552827cf194651a7eadc943a51c64ea46b27/docs/methodology.md" target="_blank" rel="noopener noreferrer">Methodology</a> <span>·</span> <a href="https://github.com/maksym-fedosieiev/demand-peak-risk-analytics/blob/151f552827cf194651a7eadc943a51c64ea46b27/results/forecast_scores.csv" target="_blank" rel="noopener noreferrer">Forecast scores</a> <span>·</span> <a href="https://github.com/maksym-fedosieiev/demand-peak-risk-analytics/blob/151f552827cf194651a7eadc943a51c64ea46b27/results/peak_alerts.csv" target="_blank" rel="noopener noreferrer">Warning sensitivity</a></footer>
+  </main>
+</body>
+</html>

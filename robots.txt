@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://maksym-fedosieiev.github.io/sitemap.xml
